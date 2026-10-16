@@ -50,7 +50,6 @@ cask "kenn-io/tap/ghosthub", trusted: true
 # tmux needed for ghosthub
 brew "tmux"
 cask "beyond-compare"
-cask "supaterm"
 brew "shellcheck"
 
 # editors
