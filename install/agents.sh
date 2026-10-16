@@ -6,3 +6,6 @@ set -euo pipefail
 
 # install global skills in agents.toml
 mise exec -- dotagents install
+
+# install/upgrade Pi extensions from settings.json
+mise exec -- pi update --extensions
