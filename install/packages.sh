@@ -34,6 +34,10 @@ fi
 # install packages in Brewfile
 brew bundle install --verbose --file install/Brewfile
 
+# --force is needed to upgrade already-installed extensions
+gh extension install seachicken/gh-poi --force
+gh extension install yusukebe/gh-markdown-preview --force
+
 # install fzf key bindings & fuzzy completion and update zshrc
 "$(brew --prefix)"/opt/fzf/install --all --no-bash
 
