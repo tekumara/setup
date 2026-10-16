@@ -1,6 +1,6 @@
 {
   "cacheWarming": "idle",
-  "defaultModel": "gpt-6.1-sol",
+  "defaultModel": "gpt-6-luna",
   "defaultProvider": "github-copilot",
   "defaultThinkingLevel": "xhigh",
   "defaultTools": [
@@ -10,27 +10,37 @@
     "github-copilot/gpt-6-luna",
     "github-copilot/gpt-6.1-sol",
     "anthropic/claude-haiku-5-5",
-    "anthropic/claude-sonnet-5-5"
+    "anthropic/claude-sonnet-5-5",
+    "radius/recursive/flint"
   ],
   "hideThinkingBlock": true,
-  "lastChangelogVersion": "1.1.0",
+  "lastChangelogVersion": "1.5.0",
   "packages": [
-    "git:github.com/algal/pi-openai-server-compaction",
     "git:github.com/earendil-works/pi-review",
-    "git:github.com/supabitapp/supaterm-skills",
+    "npm:@juicesharp/rpiv-ask-user-question",
     "npm:@plannotator/pi-extension",
     "npm:@spences10/pi-redact",
     "npm:@yceachan/pi-switch-cwd",
-    "npm:pi-btw",
+    "npm:pi-cached-compaction",
     "npm:pi-fzfp",
     "npm:pi-model-sort",
     "npm:pi-timer",
     "npm:pi-web-access",
     "npm:pine-of-glass"
   ],
+  "selfUpdateCommand": [
+    "mise",
+    "use",
+    "-g",
+    "npm:{packageName}@{version}"
+  ],
   "showCacheMissNotices": true,
-  "terminal": {
-    "showTerminalProgress": true
-  },
-  "treeFilterMode": "no-tools"
+  "treeFilterMode": "no-tools",
+  "extensionChangelogVersions": {
+    "{\"source\":\"git:github.com/tekumara/pi-openai-server-compaction\",\"scope\":\"user\"}": "0.1.0",
+    "{\"source\":\"npm:pi-cached-compaction\",\"scope\":\"user\"}": "0.2.0",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.47.0",
+    "{\"source\":\"npm:pine-of-glass\",\"scope\":\"user\"}": "0.18.4",
+    "{\"source\":\"npm:@spences10/pi-redact\",\"scope\":\"user\"}": "0.0.16"
+  }
 }
