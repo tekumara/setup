@@ -34,8 +34,8 @@
     # =========================[ Line #1 ]=========================
     # os_icon               # os identifier
     dir                     # current directory
-    vcs                     # git status
-    my_jj                   # jj version control status
+    my_jj                   # detect jj before rendering git status
+    vcs                     # git status outside jj workspaces
     # =========================[ Line #2 ]=========================
     newline                 # \n
     prompt_char             # prompt symbol
@@ -361,6 +361,12 @@
   # https://github.com/romkatv/gitstatus/blob/master/gitstatus.plugin.zsh.
   function my_git_formatter() {
     emulate -L zsh
+
+    # Empty content hides Git in JJ workspaces in both p10k and Tern.
+    if [[ -n $_my_jj_workspace ]]; then
+      typeset -g my_git_format=
+      return
+    fi
 
     if [[ -n $P9K_CONTENT ]]; then
       # If P9K_CONTENT is not empty, use it. It's either "loading" or from vcs_info (not from
@@ -1620,13 +1626,9 @@
   prompt_my_jj() {
     local workspace
 
-    command -v jj >/dev/null 2>&1 || return
-    if workspace=$(jj workspace root 2>/dev/null); then
-      p10k display "*/jj=show"
-      p10k display "*/vcs=hide"
-    else
-      p10k display "*/jj=hide"
-      p10k display "*/vcs=show"
+    if ! command -v jj >/dev/null 2>&1 || ! workspace=$(jj workspace root 2>/dev/null); then
+      _my_jj_workspace=""
+      _my_jj_display=""
       return
     fi
 
@@ -1636,8 +1638,11 @@
       _my_jj_workspace="$workspace"
     fi
 
-    # request async job for the current workspace
-    async_job _my_jj_worker _my_jj_async "$workspace"
+    # Tern re-runs custom segments when an async result redraws the bar.
+    # Don't let that redraw start another job indefinitely.
+    if (( ! ${_my_jj_refreshing:-0} )); then
+      async_job _my_jj_worker _my_jj_async "$workspace"
+    fi
 
     # note the single quotes, we want this to be interpreted each time
     p10k segment -t '$_my_jj_display' -e
@@ -1690,13 +1695,22 @@
   }
 
   _my_jj_callback() {
+    emulate -L zsh -o extended_glob -o no_aliases
     local job_name=$1 exit_code=$2 output=$3 execution_time=$4 stderr=$5 next_pending=$6
     if [[ $exit_code == 0 ]]; then
       _my_jj_display=$output
     else
       _my_jj_display="$output %F{red}$stderr%f"
     fi
-    p10k display -r
+    if (( ${_npp_active:-0} )); then
+      # Tern has torn p10k down; refresh its native bar, not p10k's prompt.
+      local -i _my_jj_refreshing=1
+      if (( $+functions[_npp_async_update] )); then
+        _npp_async_update my_jj
+      fi
+    else
+      p10k display -r
+    fi
   }
 
   # finally, initialize and register the worker and callbacks.
